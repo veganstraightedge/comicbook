@@ -5,6 +5,7 @@
 - `ComicBook#page_count`: how many pages a comic has, read from the archive's list of members without extracting anything (for a PDF, from its page count)
 - `ComicBook#page_data(page)`: the image data of one page, as a binary String, read without extracting the rest of the comic. A CBZ decompresses only that member; a CB7 or CBT extracts only that member into memory; a CBR has `unar` extract only that member (in a solid 7-Zip or RAR, the members before it are decompressed on the way); a PDF page is rendered to a JPEG at 300 DPI. Each adapter answers `#read(entry_path)`, and `CLIHelpers.unar_extract` takes `only:`
 - `ComicBook#cover_page` and `#cover_data`: the cover page and its image data, read without extracting the comic. The cover is the page `ComicInfo.xml` marks `FrontCover`, if any, and otherwise the first page
+- `ComicBook#cover_thumbnail(longest_side:)`: the cover as a JPEG scaled down so its longest side is at most `longest_side` pixels (`ComicBook::DEFAULT_THUMBNAIL_LONGEST_SIDE`, 600, by default). A smaller cover keeps its size. Made by the new `ComicBook::Thumbnail` with libvips, through the `ruby-vips` dependency PDF support already has
 
 ## [0.5.0] - 2026-11-19
 

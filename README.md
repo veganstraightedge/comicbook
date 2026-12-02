@@ -130,6 +130,10 @@ comic.cover_page             # => the page ComicInfo.xml marks FrontCover, else 
 comic.cover_data             # => the cover image's bytes (a binary String), or nil
 comic.page_data comic.pages[2] # => one page's bytes
 
+# The cover as a JPEG at most 600 px on its longest side (needs libvips, like PDF support)
+comic.cover_thumbnail                   # => a binary String, or nil
+comic.cover_thumbnail longest_side: 300
+
 # List files in an archive: :all (default), :images, or :images_and_info
 comic.files                # => [#<ComicBook::Entry>, ...]
 comic.files type: :images  # => [#<ComicBook::Entry>, ...]

@@ -10,6 +10,7 @@ require_relative 'comic_book/cbt'
 require_relative 'comic_book/cbz'
 require_relative 'comic_book/pdf'
 require_relative 'comic_book/signature'
+require_relative 'comic_book/thumbnail'
 require_relative 'comic_book/cli_helpers'
 
 class ComicBook
@@ -35,6 +36,9 @@ class ComicBook
 
   # How #arrange_pages names page files unless told otherwise: page_001, page_002, ...
   DEFAULT_PAGE_FILENAME_TEMPLATE = 'page_{page:3}'.freeze
+
+  # How big #cover_thumbnail makes a cover unless told otherwise, in pixels on its longest side.
+  DEFAULT_THUMBNAIL_LONGEST_SIDE = 600
 
   attr_reader :path, :type
 
@@ -154,6 +158,16 @@ class ComicBook
     return nil unless page
 
     page_data page
+  end
+
+  # The cover image (see #cover_page) as a JPEG no bigger than `longest_side` pixels on its
+  # longest side, or nil for a comic with no pages. A cover already that small keeps its size.
+  # Only the cover page is read. Needs libvips, like PDF support.
+  def cover_thumbnail longest_side: DEFAULT_THUMBNAIL_LONGEST_SIDE
+    data = cover_data
+    return nil unless data
+
+    Thumbnail.new(data).jpeg longest_side:
   end
 
   private
