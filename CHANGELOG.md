@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+- `ComicBook#page_count`: how many pages a comic has, read from the archive's list of members without extracting anything (for a PDF, from its page count)
+
 ## [0.5.0] - 2026-11-19
 
 ### Added

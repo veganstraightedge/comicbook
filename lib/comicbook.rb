@@ -125,6 +125,9 @@ class ComicBook
     files(type: :images).map { Page.new it.path, it.name }
   end
 
+  # How many pages there are. Only the archive's list of members is read; nothing is extracted.
+  def page_count = pages.size
+
   private
 
   def adapter
