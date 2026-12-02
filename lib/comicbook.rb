@@ -26,13 +26,13 @@ class ComicBook
   INFO_FILENAMES = %w[ComicInfo.xml MetronInfo.xml].freeze
 
   # Every kind of comic: a format's file extension, or :folder for a plain folder.
-  TYPES = %i[cb cb7 cba cbr cbt cbz folder pdf].freeze
+  TYPES = %i[cb cb7 cba cbr cbt cbz epub folder pdf].freeze
 
   # The types that can be opened: their pages listed, their metadata read.
   # Everything but :cba, which is recognized but not implemented.
-  READABLE_TYPES = %i[cb cb7 cbr cbt cbz folder pdf].freeze
+  READABLE_TYPES = %i[cb cb7 cbr cbt cbz epub folder pdf].freeze
 
-  # The types #archive can produce. RAR and ACE are proprietary, and PDF is only read.
+  # The types #archive can produce. RAR and ACE are proprietary, and EPUB and PDF are only read.
   WRITABLE_TYPES = %i[cb cb7 cbt cbz].freeze
 
   # How #arrange_pages names page files unless told otherwise: page_001, page_002, ...
@@ -123,9 +123,10 @@ class ComicBook
   end
 
   # Pages are the image files, in path order, wrapped as Page objects.
-  # PDF renders synthetic pages and CBA is a stub, so both stay custom.
+  # PDF renders synthetic pages, EPUB lists them in reading order, and CBA is a stub,
+  # so those stay custom.
   def pages
-    return adapter.pages if %i[cba pdf].include?(type)
+    return adapter.pages if %i[cba epub pdf].include?(type)
 
     files(type: :images).map { Page.new it.path, it.name }
   end
@@ -141,7 +142,8 @@ class ComicBook
 
   # The cover page, or nil for a comic with no pages.
   # That is the page the comic's ComicInfo.xml marks FrontCover, if it marks one that is there,
-  # and otherwise the first page. Only the archive's list of members and its ComicInfo.xml are read.
+  # then the cover the format itself names (an EPUB's cover image), and otherwise the first page.
+  # Only the archive's list of members and its ComicInfo.xml are read.
   # A ComicInfo.xml that can't be read is passed over.
   def cover_page
     all_pages = pages
@@ -149,7 +151,8 @@ class ComicBook
 
     return all_pages[index] if index&.between?(0, all_pages.size - 1)
 
-    all_pages.first
+    named_cover = all_pages.find { it.path == adapter.cover_path }
+    named_cover || all_pages.first
   end
 
   # The image data of the cover page (see #cover_page) as a binary String, or nil for a comic with no pages.
@@ -175,12 +178,13 @@ class ComicBook
 
   def adapter
     case type
-    when :cb7 then CB7.new path
-    when :cba then CBA.new path
-    when :cbr then CBR.new path
-    when :cbt then CBT.new path
-    when :cbz then CBZ.new path
-    when :pdf then PDF.new path
+    when :cb7  then CB7.new path
+    when :cba  then CBA.new path
+    when :cbr  then CBR.new path
+    when :cbt  then CBT.new path
+    when :cbz  then CBZ.new path
+    when :epub then EPUB.new path
+    when :pdf  then PDF.new path
     when :cb, :folder then CB.new path
     else
       raise Error, "No adapter available for type: #{type}"
@@ -203,12 +207,13 @@ class ComicBook
 
   def type_named extension
     case extension.downcase
-    when '.cb7' then :cb7
-    when '.cba' then :cba
-    when '.cbr' then :cbr
-    when '.cbt' then :cbt
-    when '.cbz' then :cbz
-    when '.pdf' then :pdf
+    when '.cb7'  then :cb7
+    when '.cba'  then :cba
+    when '.cbr'  then :cbr
+    when '.cbt'  then :cbt
+    when '.cbz'  then :cbz
+    when '.epub' then :epub
+    when '.pdf'  then :pdf
     else
       raise Error, "Unsupported file type: #{extension}"
     end

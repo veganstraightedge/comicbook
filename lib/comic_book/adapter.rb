@@ -28,6 +28,9 @@ class ComicBook
       raise NotImplementedError, "#{self.class} must implement #read"
     end
 
+    # The path of the cover the format itself names, if it names one (only EPUB does)
+    def cover_path = nil
+
     def images = entries.select(&:image?)
     def images_and_info = entries.select { it.image? || it.info? }
 
