@@ -24,6 +24,7 @@ Support for only `extract`:
   Extracting support because a large number of comic books are archived in .cbr/.rar format.
   No support for creating `.cbr` files will ever be added unless `RAR` is open source (or reverse engineered).
 - `PDF`: Convert a PDF to a `.cb*` archive using [libvips](https://www.libvips.org) . Requires `libvips` installed on the system.
+- `EPUB`: Convert an EPUB to a `.cb*` archive. The pages are its images in reading order: the ones the spine's pages show (fixed-layout comic EPUBs), or every image in the manifest when they show none. Extracting writes just the pages, as `page_001.jpg`, `page_002.png`, ..., so archiving the folder keeps them in order. The cover is the EPUB's own cover image.
 
 A comic's type comes from what the file contains, not its name, so a mislabelled archive still opens: a RAR named `.cbz` is read as a CBR.
 The name still decides which files are comics at all (a `.zip` is refused).
@@ -150,8 +151,12 @@ extracted.archive to: 'path/to/output.cbz'
 # details, and the names always sort in page order. Write it in single quotes.
 extracted.arrange_pages sources, template: '{series}_{number:3}_{page:4}' # Saga_007_0001.jpg ...
 
+# Convert an EPUB (or a PDF, or a CBR) to a CBZ: extract it, then archive the folder
+folder = ComicBook.extract 'path/to/comic.epub'
+ComicBook.archive folder, to: 'path/to/comic.cbz'
+
 # Which formats can be opened, and which can be written
-ComicBook::READABLE_TYPES # => [:cb, :cb7, :cbr, :cbt, :cbz, :folder, :pdf]
+ComicBook::READABLE_TYPES # => [:cb, :cb7, :cbr, :cbt, :cbz, :epub, :folder, :pdf]
 ComicBook::WRITABLE_TYPES # => [:cb, :cb7, :cbt, :cbz]
 
 # Read ComicInfo.xml metadata
