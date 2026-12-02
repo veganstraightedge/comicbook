@@ -32,6 +32,23 @@ RSpec.describe ComicBook do
       expect(first_page_data(copied('cbt/simple.cbt'))).to eq original_first_page
     end
 
+    it 'reads one page of a CBR' do
+      expect(first_page_data(copied('cbr/simple.cbr'))).to eq original_first_page
+    end
+
+    it 'reads a page in a subfolder of a CBR' do
+      comic = described_class.load copied('cbr/nested.cbr')
+      page  = comic.pages.find { it.path == 'subfolder/nested.jpg' }
+
+      expect(comic.page_data(page)).to eq original_first_page
+    end
+
+    it 'raises for a CBR page that is not there' do
+      comic = described_class.load copied('cbr/simple.cbr')
+
+      expect { comic.page_data ComicBook::Page.new('missing.jpg', 'missing.jpg') }.to raise_error ComicBook::Error
+    end
+
     it 'reads one page of a folder' do
       folder = File.join temp_dir, 'simple'
       load_fixture('originals/simple/page1.jpg').copy_to File.join(folder, 'page1.jpg')
