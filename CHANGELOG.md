@@ -8,6 +8,7 @@
 - `ComicBook#cover_thumbnail(longest_side:)`: the cover as a JPEG scaled down so its longest side is at most `longest_side` pixels (`ComicBook::DEFAULT_THUMBNAIL_LONGEST_SIDE`, 600, by default). A smaller cover keeps its size. Made by the new `ComicBook::Thumbnail` with libvips, through the `ruby-vips` dependency PDF support already has
 - EPUB, read-only: `ComicBook.load 'Issue1.epub'` has `type == :epub`. The pages are the images in reading order: those the spine's pages show (an `<img>`, or an SVG `<image>`, as fixed-layout comic EPUBs do), or every image in the manifest, in manifest order, when they show none. The cover is the package document's `cover-image` (EPUB 3) or `<meta name="cover">` (EPUB 2), unless `ComicInfo.xml` marks a `FrontCover`; a cover not among the pages comes first. `pages`, `page_count`, `page_data`, `cover_page`, `cover_data`, `cover_thumbnail`, `files` and `info` work as they do for a CBZ. An EPUB is told from its first member, `mimetype`, so one named `.cbz` opens as an EPUB. `ComicBook::EPUB::Package` reads the package document with Nokogiri, now a direct dependency
 - Extracting an EPUB writes only its pages, in reading order, as `page_001.jpg`, `page_002.png`, ... (`ComicBook::EPUB::Extractor`), so archiving the folder converts it to a `.cbz` with the pages in order
+- `comicbook extract` and `comicbook info` take `.epub` files
 
 ### Changed
 
