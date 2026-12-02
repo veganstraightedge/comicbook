@@ -1,6 +1,7 @@
 require_relative 'adapter'
 require_relative 'cbz'
 require_relative 'epub/package'
+require_relative 'epub/extractor'
 
 class ComicBook
   # A comic as an EPUB: read-only.
@@ -9,6 +10,11 @@ class ComicBook
   class EPUB < Adapter
     def archive _options = {}
       raise Error, 'EPUB archiving not supported (extract it, then archive the folder)'
+    end
+
+    # Writes the pages, in reading order, as page_001.jpg, ... (see EPUB::Extractor)
+    def extract options = {}
+      Extractor.new(path).extract options
     end
 
     def entries = zip.entries

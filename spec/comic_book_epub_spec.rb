@@ -55,6 +55,16 @@ RSpec.describe ComicBook do
     end
   end
 
+  it 'converts to a CBZ by extracting, then archiving the folder' do
+    epub   = described_class.load copied('epub/manifest_only.epub')
+    folder = described_class.extract epub.path
+    cbz    = described_class.load described_class.archive(folder, to: File.join(temp_dir, 'converted.cbz'))
+
+    expect(cbz.type).to eq :cbz
+    expect(cbz.pages.map(&:name)).to eq %w[page_001.png page_002.gif page_003.jpg]
+    expect(cbz.page_data(cbz.pages.first)).to eq epub.page_data(epub.pages.first)
+  end
+
   it 'reads an EPUB named .cbz as an EPUB' do
     comic = described_class.load copied('epub/fixed_layout.epub', as: 'comic.cbz')
 
