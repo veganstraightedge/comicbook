@@ -121,6 +121,15 @@ ComicBook.new('path/to/folder').archive contents: :images_and_info
 comic = ComicBook.new 'path/to/archive.cbz'
 comic.pages  # => [#<ComicBook::Page>, ...]
 
+# Count the pages and read the cover, or any one page, without extracting the comic.
+# Only the archive's list of members (and its ComicInfo.xml) is read, then just the one member.
+# In a solid .cb7 or .cbr the members before it are decompressed on the way to it.
+# A PDF page is rendered to a JPEG at 300 DPI.
+comic.page_count             # => 3
+comic.cover_page             # => the page ComicInfo.xml marks FrontCover, else the first
+comic.cover_data             # => the cover image's bytes (a binary String), or nil
+comic.page_data comic.pages[2] # => one page's bytes
+
 # List files in an archive: :all (default), :images, or :images_and_info
 comic.files                # => [#<ComicBook::Entry>, ...]
 comic.files type: :images  # => [#<ComicBook::Entry>, ...]
