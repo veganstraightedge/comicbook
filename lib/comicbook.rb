@@ -134,6 +134,28 @@ class ComicBook
     adapter.read page.path
   end
 
+  # The cover page, or nil for a comic with no pages.
+  # That is the page the comic's ComicInfo.xml marks FrontCover, if it marks one that is there,
+  # and otherwise the first page. Only the archive's list of members and its ComicInfo.xml are read.
+  # A ComicInfo.xml that can't be read is passed over.
+  def cover_page
+    all_pages = pages
+    index     = front_cover_index
+
+    return all_pages[index] if index&.between?(0, all_pages.size - 1)
+
+    all_pages.first
+  end
+
+  # The image data of the cover page (see #cover_page) as a binary String, or nil for a comic with no pages.
+  # Only that page is read; the rest of the comic is not extracted.
+  def cover_data
+    page = cover_page
+    return nil unless page
+
+    page_data page
+  end
+
   private
 
   def adapter
@@ -185,6 +207,13 @@ class ComicBook
     else
       raise Error, "Unknown files type: #{by.inspect} (expected :all, :images, or :images_and_info)"
     end.sort_by(&:path)
+  end
+
+  def front_cover_index
+    front_cover = info&.pages&.find { it.include_type? 'FrontCover' }
+    front_cover&.image
+  rescue ComicInfo::Errors::ComicInfoError
+    nil
   end
 
   def images          = adapter.images
