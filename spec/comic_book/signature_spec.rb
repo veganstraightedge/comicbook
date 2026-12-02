@@ -13,6 +13,11 @@ RSpec.describe ComicBook::Signature do
       expect(type_of('cbz/empty.cbz')).to  eq :cbz
     end
 
+    it 'recognizes an EPUB, a ZIP whose first member says it is one' do
+      expect(type_of('epub/fixed_layout.epub')).to  eq :epub
+      expect(type_of('epub/manifest_only.epub')).to eq :epub
+    end
+
     it 'recognizes a RAR' do
       expect(type_of('cbr/simple.cbr')).to eq :cbr
     end

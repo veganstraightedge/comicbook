@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="book-id">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf">
+    <dc:identifier id="book-id">urn:uuid:6f1d3a52-8f0e-4c55-9a8e-0b7f2b6c1d02</dc:identifier>
+    <dc:title>Manifest Only</dc:title>
+    <dc:language>en</dc:language>
+    <meta name="cover" content="image-c"/>
+  </metadata>
+  <manifest>
+    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+    <item id="text" href="text.xhtml" media-type="application/xhtml+xml"/>
+    <item id="image-b" href="images/b.png" media-type="image/png"/>
+    <item id="image-a" href="images/a.gif" media-type="image/gif"/>
+    <item id="image-c" href="images/c.jpg" media-type="image/jpeg"/>
+  </manifest>
+  <spine toc="ncx">
+    <itemref idref="text"/>
+  </spine>
+</package>

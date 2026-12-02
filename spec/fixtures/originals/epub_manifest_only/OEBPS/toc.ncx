@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+  <head>
+    <meta name="dtb:uid" content="urn:uuid:6f1d3a52-8f0e-4c55-9a8e-0b7f2b6c1d02"/>
+  </head>
+  <docTitle><text>Manifest Only</text></docTitle>
+  <navMap>
+    <navPoint id="text" playOrder="1">
+      <navLabel><text>Text</text></navLabel>
+      <content src="text.xhtml"/>
+    </navPoint>
+  </navMap>
+</ncx>

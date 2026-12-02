@@ -10,6 +10,12 @@ class ComicBook
 
     ZIP_FILE_HEADER = "PK\x03\x04".b.freeze
     ZIP_END_RECORD  = "PK\x05\x06".b.freeze # an empty archive starts with this
+    # An EPUB is a ZIP whose first member is an uncompressed `mimetype` file saying so,
+    # so its name and contents sit right after that member's 30-byte local file header.
+    EPUB_NAME       = 'mimetype'.b.freeze
+    EPUB_NAME_AT    = 30
+    EPUB_TYPE       = 'application/epub+zip'.b.freeze
+    EPUB_TYPE_AT    = 38
     RAR             = "Rar!\x1A\x07".b.freeze # versions 4 and 5
     SEVEN_ZIP       = "7z\xBC\xAF\x27\x1C".b.freeze
     PDF             = '%PDF-'.b.freeze
@@ -22,11 +28,12 @@ class ComicBook
       @path = path
     end
 
-    # The type the file's contents say it is (:cbz, :cbr, :cb7, :pdf, :cba, :cbt).
+    # The type the file's contents say it is (:epub, :cbz, :cbr, :cb7, :pdf, :cba, :cbt).
     #
     # Nil when the file can't be read or starts like none of the formats;
     # an old TAR with no `ustar` marker is one such file.
     def type
+      return :epub if epub?
       return :cbz if zip?
       return :cbr if starts_with? RAR
       return :cb7 if starts_with? SEVEN_ZIP
@@ -42,6 +49,10 @@ class ComicBook
     attr_reader :path
 
     def zip? = starts_with?(ZIP_FILE_HEADER) || starts_with?(ZIP_END_RECORD)
+
+    def epub?
+      starts_with?(ZIP_FILE_HEADER) && marker?(EPUB_NAME, at: EPUB_NAME_AT) && marker?(EPUB_TYPE, at: EPUB_TYPE_AT)
+    end
 
     def starts_with? marker
       marker? marker, at: 0
