@@ -24,6 +24,14 @@ RSpec.describe ComicBook do
       expect(first_page_data(copied('cbz/simple.cbz'))).to eq original_first_page
     end
 
+    it 'reads one page of a CB7' do
+      expect(first_page_data(copied('cb7/simple.cb7'))).to eq original_first_page
+    end
+
+    it 'reads one page of a CBT' do
+      expect(first_page_data(copied('cbt/simple.cbt'))).to eq original_first_page
+    end
+
     it 'reads one page of a folder' do
       folder = File.join temp_dir, 'simple'
       load_fixture('originals/simple/page1.jpg').copy_to File.join(folder, 'page1.jpg')
