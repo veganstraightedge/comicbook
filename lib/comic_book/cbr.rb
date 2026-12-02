@@ -28,12 +28,13 @@ class ComicBook
       end
     end
 
+    # Only ComicInfo.xml is extracted, not the pages
     def info
       entries = CLIHelpers.lsar_list path
       return nil unless entries.include? 'ComicInfo.xml'
 
       Dir.mktmpdir do |temp_dir|
-        CLIHelpers.unar_extract path, temp_dir
+        CLIHelpers.unar_extract path, temp_dir, only: ['ComicInfo.xml']
         xml_path = File.join temp_dir, 'ComicInfo.xml'
         return nil unless File.exist? xml_path
 

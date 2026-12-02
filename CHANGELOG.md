@@ -7,6 +7,10 @@
 - `ComicBook#cover_page` and `#cover_data`: the cover page and its image data, read without extracting the comic. The cover is the page `ComicInfo.xml` marks `FrontCover`, if any, and otherwise the first page
 - `ComicBook#cover_thumbnail(longest_side:)`: the cover as a JPEG scaled down so its longest side is at most `longest_side` pixels (`ComicBook::DEFAULT_THUMBNAIL_LONGEST_SIDE`, 600, by default). A smaller cover keeps its size. Made by the new `ComicBook::Thumbnail` with libvips, through the `ruby-vips` dependency PDF support already has
 
+### Changed
+
+- `ComicBook#info` on a CBR extracts only `ComicInfo.xml` instead of the whole archive. Every format now reads `ComicInfo.xml` without extracting the pages
+
 ## [0.5.0] - 2026-11-19
 
 ### Added
