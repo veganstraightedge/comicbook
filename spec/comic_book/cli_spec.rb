@@ -146,6 +146,22 @@ RSpec.describe ComicBook::CLI do
       end
     end
 
+    context 'with EPUB file' do
+      let(:epub_file) { File.join temp_dir, 'test.epub' }
+
+      before do
+        load_fixture('epub/fixed_layout.epub').copy_to epub_file
+      end
+
+      it 'extracts the pages of an epub file' do
+        expect { cli.start ['extract', epub_file] }
+          .to output(/Extracted #{Regexp.escape(epub_file)}/)
+          .to_stdout
+
+        expect(File).to exist File.join(temp_dir, 'test.cb', 'page_001.jpg')
+      end
+    end
+
     context 'with PDF file' do
       let(:pdf_file) { File.join temp_dir, 'test.pdf' }
 

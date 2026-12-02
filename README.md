@@ -24,6 +24,7 @@ Support for only `extract`:
   Extracting support because a large number of comic books are archived in .cbr/.rar format.
   No support for creating `.cbr` files will ever be added unless `RAR` is open source (or reverse engineered).
 - `PDF`: Convert a PDF to a `.cb*` archive using [libvips](https://www.libvips.org) . Requires `libvips` installed on the system.
+- `EPUB`: Convert an EPUB to a `.cb*` archive. The pages are its images in reading order: the ones the spine's pages show (fixed-layout comic EPUBs), or every image in the manifest when they show none. Extracting writes just the pages, as `page_001.jpg`, `page_002.png`, ..., so archiving the folder keeps them in order. The cover is the EPUB's own cover image.
 
 A comic's type comes from what the file contains, not its name, so a mislabelled archive still opens: a RAR named `.cbz` is read as a CBR.
 The name still decides which files are comics at all (a `.zip` is refused).
@@ -121,6 +122,19 @@ ComicBook.new('path/to/folder').archive contents: :images_and_info
 comic = ComicBook.new 'path/to/archive.cbz'
 comic.pages  # => [#<ComicBook::Page>, ...]
 
+# Count the pages and read the cover, or any one page, without extracting the comic.
+# Only the archive's list of members (and its ComicInfo.xml) is read, then just the one member.
+# In a solid .cb7 or .cbr the members before it are decompressed on the way to it.
+# A PDF page is rendered to a JPEG at 300 DPI.
+comic.page_count             # => 3
+comic.cover_page             # => the page ComicInfo.xml marks FrontCover, else the first
+comic.cover_data             # => the cover image's bytes (a binary String), or nil
+comic.page_data comic.pages[2] # => one page's bytes
+
+# The cover as a JPEG at most 600 px on its longest side (needs libvips, like PDF support)
+comic.cover_thumbnail                   # => a binary String, or nil
+comic.cover_thumbnail longest_side: 300
+
 # List files in an archive: :all (default), :images, or :images_and_info
 comic.files                # => [#<ComicBook::Entry>, ...]
 comic.files type: :images  # => [#<ComicBook::Entry>, ...]
@@ -137,8 +151,12 @@ extracted.archive to: 'path/to/output.cbz'
 # details, and the names always sort in page order. Write it in single quotes.
 extracted.arrange_pages sources, template: '{series}_{number:3}_{page:4}' # Saga_007_0001.jpg ...
 
+# Convert an EPUB (or a PDF, or a CBR) to a CBZ: extract it, then archive the folder
+folder = ComicBook.extract 'path/to/comic.epub'
+ComicBook.archive folder, to: 'path/to/comic.cbz'
+
 # Which formats can be opened, and which can be written
-ComicBook::READABLE_TYPES # => [:cb, :cb7, :cbr, :cbt, :cbz, :folder, :pdf]
+ComicBook::READABLE_TYPES # => [:cb, :cb7, :cbr, :cbt, :cbz, :epub, :folder, :pdf]
 ComicBook::WRITABLE_TYPES # => [:cb, :cb7, :cbt, :cbz]
 
 # Read ComicInfo.xml metadata

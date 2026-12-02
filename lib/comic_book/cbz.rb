@@ -24,6 +24,20 @@ class ComicBook
       names.map { ComicBook::Entry.new it }.reject(&:macos_metadata?)
     end
 
+    # Only this member is decompressed
+    def read entry_path
+      data = nil
+
+      Zip::File.open(path) do |zipfile|
+        entry = zipfile.find_entry entry_path
+        data  = entry.get_input_stream.read if entry&.file?
+      end
+
+      raise Error, "No '#{entry_path}' in '#{path}'" unless data
+
+      data.b
+    end
+
     def info
       xml = nil
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ComicInfo>
+  <Title>Cover Second</Title>
+  <PageCount>3</PageCount>
+  <Pages>
+    <Page Image="0" Type="Story" />
+    <Page Image="1" Type="FrontCover" />
+    <Page Image="2" Type="Story" />
+  </Pages>
+</ComicInfo>

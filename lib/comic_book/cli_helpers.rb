@@ -34,7 +34,9 @@ class ComicBook
         output.lines.drop(1).map(&:chomp).reject(&:empty?)
       end
 
-      def unar_extract archive_path, destination
+      # Extract every member, or with `only:` just the members with those paths
+      # (unar matches them as wildcard patterns)
+      def unar_extract archive_path, destination, only: []
         bin_path = binary_path 'unar'
 
         output, status = Open3.capture2e(
@@ -42,7 +44,8 @@ class ComicBook
           '-o', destination,
           '-f',
           '-D',
-          archive_path
+          archive_path,
+          *only
         )
 
         raise Error, "unar extraction failed: #{output}" unless status.success?

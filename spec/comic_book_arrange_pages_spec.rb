@@ -212,11 +212,11 @@ RSpec.describe ComicBook do
 
   describe 'format support' do
     it 'lists every type' do
-      expect(ComicBook::TYPES).to eq %i[cb cb7 cba cbr cbt cbz folder pdf]
+      expect(ComicBook::TYPES).to eq %i[cb cb7 cba cbr cbt cbz epub folder pdf]
     end
 
     it 'lists the types that can be opened' do
-      expect(ComicBook::READABLE_TYPES).to eq %i[cb cb7 cbr cbt cbz folder pdf]
+      expect(ComicBook::READABLE_TYPES).to eq %i[cb cb7 cbr cbt cbz epub folder pdf]
     end
 
     it 'lists the types that archive can produce' do

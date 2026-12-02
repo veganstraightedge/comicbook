@@ -28,6 +28,26 @@ class ComicBook
       names.map { ComicBook::Entry.new it }.reject(&:macos_metadata?)
     end
 
+    # The members before this one are skipped over, not read
+    def read entry_path
+      data = nil
+
+      File.open(path, 'rb') do |file|
+        Gem::Package::TarReader.new(file) do |reader|
+          reader.each do |entry|
+            next unless entry.file? && entry.full_name == entry_path
+
+            data = entry.read || ''
+            break
+          end
+        end
+      end
+
+      raise Error, "No '#{entry_path}' in '#{path}'" unless data
+
+      data.b
+    end
+
     def info
       xml = nil
 

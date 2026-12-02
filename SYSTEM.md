@@ -2,7 +2,7 @@
 
 ## Overview
 
-ComicBook is a Ruby library and CLI for reading, writing, and converting comic book archive files. It provides one interface over several formats: CB (folder), CBZ (ZIP), CB7 (7-Zip), CBT (TAR), CBR (RAR, extract only), and PDF (extract only). CBA (ACE) is recognised but not implemented.
+ComicBook is a Ruby library and CLI for reading, writing, and converting comic book archive files. It provides one interface over several formats: CB (folder), CBZ (ZIP), CB7 (7-Zip), CBT (TAR), CBR (RAR, extract only), EPUB (extract only), and PDF (extract only). CBA (ACE) is recognised but not implemented.
 
 ## Project Structure
 
@@ -41,6 +41,10 @@ comicbook/
 │       ├── cbz/
 │       │   ├── archiver.rb
 │       │   └── extractor.rb
+│       ├── epub.rb              # EPUB adapter (read-only)
+│       ├── epub/
+│       │   ├── extractor.rb     # Writes the pages in reading order as page_001...
+│       │   └── package.rb       # Reads the OPF package document: page order and cover
 │       ├── pdf.rb               # PDF adapter
 │       ├── pdf/
 │       │   └── extractor.rb     # Renders each PDF page to an image
@@ -64,7 +68,9 @@ class ComicBook::Adapter
   def extract(options = {})  # Extract archive to folder
   def entries                # Every file in the comic, as Entry objects
   def info                   # ComicInfo::Issue from ComicInfo.xml, or nil
-  def pages                  # Page objects (only PDF and CBA define this themselves)
+  def read(entry_path)       # One member's bytes, without extracting the rest
+  def cover_path             # The cover the format names itself (only EPUB), or nil
+  def pages                  # Page objects (only CBA, EPUB and PDF define this themselves)
   def images                 # entries that are images
   def images_and_info        # entries that are images or info files
 end
@@ -81,6 +87,7 @@ def adapter
   when :cbr then CBR.new path
   when :cbt then CBT.new path
   when :cbz then CBZ.new path
+  when :epub then EPUB.new path
   when :pdf then PDF.new path
   when :cb, :folder then CB.new path
   end
@@ -88,7 +95,7 @@ end
 ```
 
 #### 3. Archiver / Extractor Classes
-Each adapter delegates to an `Archiver` and an `Extractor` class that hold the format-specific work. Formats that cannot be written (CBR, PDF) have only an `Extractor`.
+Each adapter delegates to an `Archiver` and an `Extractor` class that hold the format-specific work. Formats that cannot be written (CBR, EPUB, PDF) have only an `Extractor`.
 
 ### Key Components
 
@@ -145,6 +152,7 @@ Each adapter delegates to an `Archiver` and an `Extractor` class that hold the f
 | CB7    | `.cb7`       | ✅                    | ✅                          | ✅              | `seven-zip` gem           |
 | CBT    | `.cbt`       | ✅                    | ✅                          | ✅              | Ruby stdlib               |
 | CBR    | `.cbr`       | ❌ RAR is proprietary | ✅                          | ✅              | `lsar` / `unar`           |
+| EPUB   | `.epub`      | ❌                    | ✅ pages in reading order   | ✅              | `rubyzip` + `nokogiri`    |
 | PDF    | `.pdf`       | ❌                    | ✅ pages rendered to images | ❌ always `nil` | `ruby-vips` gem + libvips |
 | CBA    | `.cba`       | ❌ ACE is proprietary | 🚧 Planned                  | 🚧 Planned      | TBD                       |
 
@@ -168,12 +176,20 @@ Each adapter delegates to an `Archiver` and an `Extractor` class that hold the f
 5. Returns the path of the extracted folder
 
 For a PDF, step 4 renders each page to an image at the `dpi` option's resolution.
+For an EPUB, it writes only the pages, in reading order, as `page_001.jpg`, `page_002.png`, ...
 
 #### Page Reading Flow
 1. User calls `ComicBook.new(archive_path).pages`
 2. Main class asks the adapter for its entries
 3. Keeps the image files, sorted by path
 4. Returns an array of Page objects
+
+An EPUB lists its pages in reading order instead (`EPUB::Package`), and a PDF names one per page.
+
+#### Cover and Single Page Flow
+1. `cover_page` is the page `ComicInfo.xml` marks `FrontCover`, else the format's own cover (an EPUB's), else the first page
+2. `page_data(page)` asks the adapter to `read` just that member, without extracting the rest
+3. `cover_thumbnail` scales the cover down to a JPEG with libvips (`ComicBook::Thumbnail`)
 
 ## Configuration & Constants
 
@@ -182,11 +198,12 @@ IMAGE_EXTENSIONS   = %w[.jpg .jpeg .png .gif .bmp .webp].freeze
 IMAGE_GLOB_PATTERN = '*.{jpg,jpeg,png,gif,bmp,webp}'.freeze
 INFO_FILENAMES     = %w[ComicInfo.xml MetronInfo.xml].freeze
 
-TYPES          = %i[cb cb7 cba cbr cbt cbz folder pdf].freeze
-READABLE_TYPES = %i[cb cb7 cbr cbt cbz folder pdf].freeze
+TYPES          = %i[cb cb7 cba cbr cbt cbz epub folder pdf].freeze
+READABLE_TYPES = %i[cb cb7 cbr cbt cbz epub folder pdf].freeze
 WRITABLE_TYPES = %i[cb cb7 cbt cbz].freeze
 
 DEFAULT_PAGE_FILENAME_TEMPLATE = 'page_{page:3}'.freeze
+DEFAULT_THUMBNAIL_LONGEST_SIDE = 600
 ```
 
 ### Options Support
@@ -210,7 +227,8 @@ Extract options:
 - **comicinfo** (>= 2.1): Reads and updates `ComicInfo.xml`, and fills in page file name templates
 - **rubyzip** (>= 3.4.0): ZIP file handling for CBZ format
 - **seven-zip** (~> 1.4): 7-Zip handling for CB7 format
-- **ruby-vips** (>= 2.3): PDF rendering; loaded only when a PDF is used, and needs libvips on the system
+- **nokogiri** (>= 1.19.3): Reads an EPUB's package document and pages
+- **ruby-vips** (>= 2.3): PDF rendering and cover thumbnails; loaded only when used, and needs libvips on the system
 - Ruby stdlib: TAR handling for CBT format
 - `lsar` / `unar`: RAR handling for CBR format (vendored for macOS and Windows)
 

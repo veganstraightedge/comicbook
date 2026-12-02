@@ -4,9 +4,9 @@ require 'yaml'
 
 class ComicBook
   class CLI
-    EXTRACT_FORMATS     = %w[.cb .cb7 .cbr .cbt .cbz .pdf].freeze
+    EXTRACT_FORMATS     = %w[.cb .cb7 .cbr .cbt .cbz .epub .pdf].freeze
     ARCHIVE_FORMATS     = %w[.cb .cb7 .cbt .cbz].freeze
-    INFO_FORMATS        = %w[.cb .cb7 .cbr .cbt .cbz].freeze
+    INFO_FORMATS        = %w[.cb .cb7 .cbr .cbt .cbz .epub].freeze
     UNSUPPORTED_FORMATS = %w[.cba].freeze
 
     # Fields that duplicate others in a less useful form
@@ -56,7 +56,7 @@ class ComicBook
 
     def show_help
       puts <<~HELP
-        ComicBook CLI for .cb, .cb7, .cbt, .cbz, .cbr, .pdf files
+        ComicBook CLI for .cb, .cb7, .cbt, .cbz, .cbr, .epub, .pdf files
         Version #{ComicBook::VERSION}
 
         Usage:
@@ -66,9 +66,9 @@ class ComicBook
           comicbook --help
 
         Commands:
-          extract  Extract comic book archive (.cb7, .cbr, .cbt, .cbz, .cb, .pdf)
+          extract  Extract comic book archive (.cb7, .cbr, .cbt, .cbz, .cb, .epub, .pdf)
           archive  Create comic book archive (.cb7, .cbt, .cbz, .cb)
-          info     Show ComicInfo.xml metadata (.cb7, .cbr, .cbt, .cbz, .cb)
+          info     Show ComicInfo.xml metadata (.cb7, .cbr, .cbt, .cbz, .cb, .epub)
 
         Extract Options:
           --from            Source file path (optional, first arg is default)
