@@ -23,6 +23,11 @@ class ComicBook
       raise NotImplementedError, "#{self.class} must implement #info"
     end
 
+    # The contents of the member at `entry_path`, as a binary String, without extracting the rest
+    def read _entry_path
+      raise NotImplementedError, "#{self.class} must implement #read"
+    end
+
     def images = entries.select(&:image?)
     def images_and_info = entries.select { it.image? || it.info? }
 

@@ -26,6 +26,13 @@ class ComicBook
       entries.reject(&:macos_metadata?)
     end
 
+    def read entry_path
+      file_path = File.join path, entry_path
+      raise Error, "No '#{entry_path}' in '#{path}'" unless File.file? file_path
+
+      File.binread file_path
+    end
+
     def info
       xml_path = File.join path, 'ComicInfo.xml'
       return nil unless File.exist? xml_path

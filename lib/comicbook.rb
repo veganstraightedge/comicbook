@@ -128,6 +128,12 @@ class ComicBook
   # How many pages there are. Only the archive's list of members is read; nothing is extracted.
   def page_count = pages.size
 
+  # The image data of one of this comic's pages, as a binary String.
+  # Only that page is read: the rest of the archive is not extracted.
+  def page_data page
+    adapter.read page.path
+  end
+
   private
 
   def adapter
