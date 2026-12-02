@@ -14,6 +14,16 @@ class ComicBook
 
     def info = nil
 
+    # One page rendered to a JPEG at the default 300 DPI, in memory.
+    # `entry_path` is the page's synthetic name, page_001.jpg for the first page.
+    def read entry_path
+      index = pages.index { it.path == entry_path }
+      raise Error, "No '#{entry_path}' in '#{path}'" unless index
+
+      image = Vips::Image.new_from_file path, page: index, dpi: Extractor::DEFAULT_DPI
+      image.jpegsave_buffer
+    end
+
     def pages
       require_vips!
       image = Vips::Image.new_from_file path

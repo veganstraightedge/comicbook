@@ -49,6 +49,18 @@ RSpec.describe ComicBook do
       expect { comic.page_data ComicBook::Page.new('missing.jpg', 'missing.jpg') }.to raise_error ComicBook::Error
     end
 
+    it 'renders one page of a PDF to a JPEG' do
+      comic = described_class.load copied('pdf/simple.pdf')
+
+      expect(comic.page_data(comic.pages.last)).to start_with "\xFF\xD8\xFF".b
+    end
+
+    it 'raises for a PDF page that is not there' do
+      comic = described_class.load copied('pdf/simple.pdf')
+
+      expect { comic.page_data ComicBook::Page.new('page_004.jpg', 'page_004.jpg') }.to raise_error ComicBook::Error
+    end
+
     it 'reads one page of a folder' do
       folder = File.join temp_dir, 'simple'
       load_fixture('originals/simple/page1.jpg').copy_to File.join(folder, 'page1.jpg')
